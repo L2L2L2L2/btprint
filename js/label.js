@@ -194,7 +194,7 @@ export function drawPreview(target, bitsObj, opts) {
   const tmp = document.createElement('canvas');
   tmp.width = W; tmp.height = H;
   tmp.getContext('2d').putImageData(img, 0, 0);
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = zoom * devicePixelRatio < 1.5; // 축소 표시일 때는 점이 사라지지 않게 부드럽게
   ctx.drawImage(tmp, lead * zoom, top * zoom, W * zoom, H * zoom);
 
   if (opts.guides) {

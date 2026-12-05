@@ -1,6 +1,9 @@
 import { FontManager, CATEGORIES, cssFamily } from './fonts.js';
 import { renderLabel, toBits, toRaster, drawPreview, dotsToMm, printableDots } from './label.js';
-import { SerialLink, printRaster, queryStatus } from './printer.js';
+import { SerialLink, printRaster, queryStatus, MM_PER_DOT } from './printer.js';
+
+// CSS 1px = 1/96인치 → 1 dot(0.141mm)을 화면 실제 크기로 보이는 배율
+const REAL_ZOOM = (96 / 25.4) * MM_PER_DOT;
 
 const $ = (id) => document.getElementById(id);
 const LS_SETTINGS = 'btprint.settings';
@@ -159,7 +162,11 @@ function bindControls() {
   zoom.value = S.zoom;
   zoom.addEventListener('input', () => { S.zoom = Number(zoom.value); S.zoomFit = false; syncZoom(); save(); scheduleRender(); });
   $('zoom-fit').addEventListener('click', () => { S.zoomFit = !S.zoomFit; syncZoom(); save(); scheduleRender(); });
-  const syncZoom = () => $('zoom-fit').classList.toggle('active', !!S.zoomFit);
+  $('zoom-real').addEventListener('click', () => { S.zoomFit = false; S.zoom = REAL_ZOOM; zoom.value = REAL_ZOOM; syncZoom(); save(); scheduleRender(); });
+  const syncZoom = () => {
+    $('zoom-fit').classList.toggle('active', !!S.zoomFit);
+    $('zoom-real').classList.toggle('active', !S.zoomFit && Math.abs(S.zoom - REAL_ZOOM) < 0.01);
+  };
   syncZoom();
   new ResizeObserver(() => { if (S.zoomFit) scheduleRender(); }).observe($('preview-scroll'));
 
