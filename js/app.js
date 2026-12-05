@@ -16,7 +16,7 @@ const DEFAULTS = {
   sizeMode: 'auto',
   sizeDots: 48,
   scale: 100,
-  tightFit: false,
+  tightFit: true, // 원래 프로그램처럼 글자 자체를 인쇄 높이에 꽉 맞춤
   align: 'center',
   lineSpacing: 1.1,
   letterSpacing: 0,
@@ -25,12 +25,12 @@ const DEFAULTS = {
   tapeMm: 12,
   lengthMode: 'auto',
   lengthMm: 40,
-  padMm: 2,
+  padMm: 1,
   border: 'none',
   borderWidth: 2,
   borderGap: 2,
   invert: false,
-  threshold: 140,
+  threshold: 180, // 원래 프로그램(printlabel)과 같은 기준: 밝기 180 미만이면 검은 점
   tapeColor: '#ffffff',
   guides: false,
   chain: false,
@@ -49,6 +49,13 @@ const TAPE_COLORS = [
 
 let S = { ...DEFAULTS };
 try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}') }; } catch { /* 기본값 */ }
+// 예전 기본 농도(140)를 쓰던 저장값은 새 기본값으로 옮김
+if (!S.v2) {
+  if (S.threshold === 140) S.threshold = DEFAULTS.threshold;
+  if (S.tightFit === false) S.tightFit = DEFAULTS.tightFit;
+  if (S.padMm === 2) S.padMm = DEFAULTS.padMm;
+  S.v2 = true;
+}
 const save = () => localStorage.setItem(LS_SETTINGS, JSON.stringify(S));
 
 const fonts = new FontManager();

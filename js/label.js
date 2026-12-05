@@ -89,6 +89,7 @@ export function renderLabel(s, k = 1) {
       size *= 0.98;
     }
     size *= (s.scale || 100) / 100;
+    size = Math.max(4, Math.floor(size)); // 정수 크기 (Pillow와 같게)
   }
   const m = measure(ctx, s, lines, size);
 
@@ -129,16 +130,36 @@ export function renderLabel(s, k = 1) {
       if (s.align === 'left') x = blockX;
       else if (s.align === 'right') x = blockX + m.blockW - l.width;
       else x = blockX + (m.blockW - l.width) / 2;
-      out.fillText(l.text, x - l.inkL, l.y + yShift);
+      const x0 = x - l.inkL, y0 = l.y + yShift;
+      // 인쇄용(k=1): 글자마다 점 격자에 맞춰 그려 획 가장자리를 반듯하게 (Pillow/FreeType 방식과 같게)
+      const parts = k === 1 ? glyphRuns(out, l.text, x0) : [[l.text, x0]];
+      const by = k === 1 ? Math.round(y0) : y0;
       if (s.strokeDots > 0) {
         out.strokeStyle = fg;
         out.lineWidth = s.strokeDots;
         out.lineJoin = 'round';
-        out.strokeText(l.text, x - l.inkL, l.y + yShift);
+      }
+      for (const [t, gx] of parts) {
+        out.fillText(t, gx, by);
+        if (s.strokeDots > 0) out.strokeText(t, gx, by);
       }
     }
   }
   return { canvas: cv, size, width: W, height: H, overflow: m.blockW > availW + 1 };
+}
+
+// 한 줄을 글자(그래핌) 단위로 나누고 각 글자의 시작 위치를 정수 점으로 맞춤.
+// 위치는 앞부분 전체 폭으로 재므로 자간·커닝은 그대로 유지됨
+const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ko', { granularity: 'grapheme' }) : null;
+function glyphRuns(ctx, text, x0) {
+  const gs = segmenter ? [...segmenter.segment(text)].map((g) => g.segment) : [...text];
+  const runs = [];
+  let prefix = '';
+  for (const g of gs) {
+    if (g.trim()) runs.push([g, Math.round(x0 + (prefix ? ctx.measureText(prefix).width : 0))]);
+    prefix += g;
+  }
+  return runs;
 }
 
 // 회색조 → 1비트 (true = 잉크)
