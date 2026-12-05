@@ -1,4 +1,4 @@
-import { FontManager, CATEGORIES, cssFamily } from './fonts.js';
+import { FontManager, CATEGORIES, cssFamily, availableWeights } from './fonts.js';
 import { renderLabel, toBits, toRaster, drawPreview, dotsToMm, printableDots } from './label.js';
 import { SerialLink, printRaster, queryStatus, MM_PER_DOT } from './printer.js';
 
@@ -39,6 +39,7 @@ const DEFAULTS = {
   copies: 1,
   zoom: 4,
   zoomFit: true,
+  smooth: false,
 };
 
 const TAPE_COLORS = [
@@ -91,6 +92,7 @@ async function render() {
     status(`글꼴을 불러오지 못했습니다: ${e.message || e}`, true);
   }
   if (token !== renderToken) return;
+  syncWeights(font);
   const r = renderLabel({ ...S, family: font.family });
   const bits = toBits(r.canvas, S.threshold);
   current = { bits, width: r.width };
@@ -101,6 +103,7 @@ async function render() {
     $('zoom').value = zoom;
   }
   drawPreview($('preview'), bits, {
+    gray: S.smooth ? renderLabel({ ...S, family: font.family }, Math.min(8, Math.max(1, Math.ceil(zoom * devicePixelRatio)))).canvas : null,
     tapeMm: S.tapeMm, zoom, tapeColor: S.tapeColor,
     inkColor: S.tapeColor === '#e8e8e8' ? '#111' : '#151515', guides: S.guides, showLead: true,
   });
@@ -113,6 +116,26 @@ async function render() {
   warn.textContent = r.overflow ? '⚠ 글자가 라벨 길이를 넘칩니다' : '';
   $('cur-font-name').textContent = font.label + (font.label !== font.family && font.source !== 'upload' ? ` (${font.family})` : '');
   $('cur-font-name').style.fontFamily = cssFamily(font.family);
+}
+
+// 선택한 글꼴에 실제로 있는 굵기만 보여 주기
+const WEIGHT_NAMES = { 100: '얇게', 200: '아주 가늘게', 300: '가늘게', 400: '보통', 500: '중간', 600: '조금 굵게', 700: '굵게', 800: '더 굵게', 900: '아주 굵게' };
+let weightsFor = '';
+function syncWeights(font) {
+  const avail = availableWeights(font);
+  const key = font.id + ':' + (avail || 'any');
+  const sel = $('weight');
+  if (key !== weightsFor) {
+    weightsFor = key;
+    const list = avail || [100, 300, 400, 500, 700, 900];
+    sel.innerHTML = list.map((w) => `<option value="${w}">${WEIGHT_NAMES[w] || ''} ${w}</option>`).join('');
+    sel.title = avail ? `이 글꼴에 있는 굵기 ${avail.length}개` : '굵기 정보가 없는 글꼴: 없는 굵기는 브라우저가 흉내 내어 그립니다';
+  }
+  if (avail && !avail.includes(S.weight)) {
+    S.weight = avail.reduce((b, w) => (Math.abs(w - S.weight) < Math.abs(b - S.weight) ? w : b), avail[0]);
+    save();
+  }
+  sel.value = String(S.weight);
 }
 
 // --------------------------------------------------------------------------
@@ -162,9 +185,12 @@ function bindControls() {
   zoom.value = S.zoom;
   zoom.addEventListener('input', () => { S.zoom = Number(zoom.value); S.zoomFit = false; syncZoom(); save(); scheduleRender(); });
   $('zoom-fit').addEventListener('click', () => { S.zoomFit = !S.zoomFit; syncZoom(); save(); scheduleRender(); });
+  $('smooth').addEventListener('click', () => { S.smooth = !S.smooth; syncZoom(); save(); scheduleRender(); });
   $('zoom-real').addEventListener('click', () => { S.zoomFit = false; S.zoom = REAL_ZOOM; zoom.value = REAL_ZOOM; syncZoom(); save(); scheduleRender(); });
   const syncZoom = () => {
     $('zoom-fit').classList.toggle('active', !!S.zoomFit);
+    $('smooth').classList.toggle('active', !!S.smooth);
+    $('smooth').textContent = S.smooth ? '원본 글꼴 보는 중' : '원본 글꼴 비교';
     $('zoom-real').classList.toggle('active', !S.zoomFit && Math.abs(S.zoom - REAL_ZOOM) < 0.01);
   };
   syncZoom();

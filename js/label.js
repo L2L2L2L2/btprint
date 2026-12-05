@@ -62,7 +62,7 @@ function measure(ctx, s, lines, size) {
 }
 
 // 설정 → 회색조 라벨 캔버스 (높이 = 인쇄 가능 dot 수)
-export function renderLabel(s) {
+export function renderLabel(s, k = 1) {
   const H = printableDots(s.tapeMm);
   const lines = String(s.text ?? '').replace(/\r/g, '').split('\n');
   const border = s.border !== 'none' ? Math.max(1, s.borderWidth | 0) : 0;
@@ -95,8 +95,9 @@ export function renderLabel(s) {
   const contentW = hasText ? Math.ceil(m.blockW) : 0;
   const W = Math.min(MAX_LENGTH_DOTS, fixedLen || Math.max(8, contentW + pad * 2 + inset * 2));
 
-  const out = makeCtx(W, H);
+  const out = makeCtx(W * k, H * k);
   const cv = out.canvas;
+  out.scale(k, k);
   const fg = s.invert ? '#fff' : '#000';
   out.fillStyle = s.invert ? '#000' : '#fff';
   out.fillRect(0, 0, W, H);
@@ -191,11 +192,19 @@ export function drawPreview(target, bitsObj, opts) {
     const c = bits[p] ? ink : bg;
     img.data.set([c[0], c[1], c[2], 255], p * 4);
   }
-  const tmp = document.createElement('canvas');
+  let tmp = document.createElement('canvas');
   tmp.width = W; tmp.height = H;
   tmp.getContext('2d').putImageData(img, 0, 0);
+  if (opts.gray) {
+    // 비교용: 흑백 변환 전 원본 글꼴 렌더(화면 해상도로 다시 그린 것)
+    tmp = opts.gray;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(tmp, lead * zoom, top * zoom, W * zoom, H * zoom);
+  } else {
   ctx.imageSmoothingEnabled = zoom * devicePixelRatio < 1.5; // 축소 표시일 때는 점이 사라지지 않게 부드럽게
   ctx.drawImage(tmp, lead * zoom, top * zoom, W * zoom, H * zoom);
+  }
 
   if (opts.guides) {
     ctx.setLineDash([4, 4]);

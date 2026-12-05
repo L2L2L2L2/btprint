@@ -45,12 +45,12 @@ const GOOGLE_FONTS = [
 // 눈누 (https://noonnu.cc) — 각 폰트 페이지의 "웹폰트로 사용" 코드에서 가져온 주소
 const J = 'https://cdn.jsdelivr.net/gh/projectnoonnu/';
 const NOONNU_FONTS = [
-  ['Pretendard', '프리텐다드', 'gothic', [[400, `${J}pretendard@1.0/Pretendard-Regular.woff2`], [700, `${J}pretendard@1.0/Pretendard-Bold.woff2`], [900, `${J}pretendard@1.0/Pretendard-Black.woff2`]]],
-  ['SUIT', '수트', 'gothic', [[400, `${J}noonfonts_suit@1.0/SUIT-Regular.woff2`], [700, `${J}noonfonts_suit@1.0/SUIT-Bold.woff2`]]],
-  ['GmarketSans', 'G마켓 산스', 'gothic', [[500, `${J}noonfonts_2001@1.1/GmarketSansMedium.woff`], [700, `${J}noonfonts_2001@1.1/GmarketSansBold.woff`]]],
-  ['S-CoreDream', '에스코어드림', 'gothic', [[500, `${J}noonfonts_six@1.2/S-CoreDream-5Medium.woff`], [800, `${J}noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff`]]],
-  ['Paperlogy', '페이퍼로지', 'gothic', [[400, `${J}2408-3@1.0/Paperlogy-4Regular.woff2`], [800, `${J}2408-3@1.0/Paperlogy-8ExtraBold.woff2`]]],
-  ['Freesentation', '프리젠테이션', 'gothic', [[500, `${J}2404@1.0/Freesentation-5Medium.woff2`], [900, `${J}2404@1.0/Freesentation-9Black.woff2`]]],
+  ['Pretendard', '프리텐다드', 'gothic', [[100, 'Thin'], [200, 'ExtraLight'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'SemiBold'], [700, 'Bold'], [800, 'ExtraBold'], [900, 'Black']].map(([w, n]) => [w, `${J}pretendard@1.0/Pretendard-${n}.woff2`])],
+  ['SUIT', '수트', 'gothic', [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'SemiBold'], [700, 'Bold'], [800, 'ExtraBold'], [900, 'Heavy']].map(([w, n]) => [w, `${J}noonfonts_suit@1.0/SUIT-${n}.woff2`])],
+  ['GmarketSans', 'G마켓 산스', 'gothic', [[300, `${J}noonfonts_2001@1.1/GmarketSansLight.woff`], [500, `${J}noonfonts_2001@1.1/GmarketSansMedium.woff`], [700, `${J}noonfonts_2001@1.1/GmarketSansBold.woff`]]],
+  ['S-CoreDream', '에스코어드림', 'gothic', [[300, '3Light'], [400, '4Regular'], [500, '5Medium'], [600, '6Bold'], [700, '7ExtraBold'], [900, '9Black']].map(([w, n]) => [w, `${J}noonfonts_six@1.2/S-CoreDream-${n}.woff`])],
+  ['Paperlogy', '페이퍼로지', 'gothic', [[400, '4Regular'], [500, '5Medium'], [600, '6SemiBold'], [700, '7Bold'], [800, '8ExtraBold'], [900, '9Black']].map(([w, n]) => [w, `${J}2408-3@1.0/Paperlogy-${n}.woff2`])],
+  ['Freesentation', '프리젠테이션', 'gothic', [[400, '4Regular'], [500, '5Medium'], [600, '6SemiBold'], [700, '7Bold'], [900, '9Black']].map(([w, n]) => [w, `${J}2404@1.0/Freesentation-${n}.woff2`])],
   ['NanumSquareRound', '나눔스퀘어라운드', 'gothic', [[400, `${J}noonfonts_two@1.0/NanumSquareRound.woff`]]],
   ['KoPubDotum', 'KoPub돋움', 'gothic', [[500, `${J}noonfonts_two@1.0/KoPubDotumMedium.woff`]]],
   ['ChosunGu', '조선굴림체', 'gothic', [[400, `${J}noonfonts_20-04@1.0/ChosunGu.woff`]]],
@@ -356,6 +356,21 @@ export class FontManager {
   _sysEntry(family, styles = []) {
     return { id: `s:${family}`, source: 'system', family, label: family, cat: 'system', styles, korean: KR_NAME_HINT.test(family) };
   }
+}
+
+// 글꼴이 실제로 가진 굵기 목록 (null = 알 수 없음/모든 굵기 가능)
+export function availableWeights(font) {
+  if (!font) return null;
+  if (font.faces) return [...new Set(font.faces.map((f) => f.weight))].sort((a, b) => a - b);
+  if (font.source === 'google') {
+    const w = font.weights || '400';
+    if (w.includes('..')) {
+      const [a, b] = w.split('..').map(Number);
+      return [100, 200, 300, 400, 500, 600, 700, 800, 900].filter((x) => x >= a && x <= b);
+    }
+    return w.split(';').map(Number);
+  }
+  return null;
 }
 
 function pickFace(faces, weight) {
