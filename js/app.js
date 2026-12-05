@@ -121,21 +121,31 @@ async function render() {
 // 선택한 글꼴에 실제로 있는 굵기만 보여 주기
 const WEIGHT_NAMES = { 100: '얇게', 200: '아주 가늘게', 300: '가늘게', 400: '보통', 500: '중간', 600: '조금 굵게', 700: '굵게', 800: '더 굵게', 900: '아주 굵게' };
 let weightsFor = '';
+let weightList = [400];
 function syncWeights(font) {
   const avail = availableWeights(font);
   const key = font.id + ':' + (avail || 'any');
-  const sel = $('weight');
+  const range = $('weight');
   if (key !== weightsFor) {
     weightsFor = key;
-    const list = avail || [100, 300, 400, 500, 700, 900];
-    sel.innerHTML = list.map((w) => `<option value="${w}">${WEIGHT_NAMES[w] || ''} ${w}</option>`).join('');
-    sel.title = avail ? `이 글꼴에 있는 굵기 ${avail.length}개` : '굵기 정보가 없는 글꼴: 없는 굵기는 브라우저가 흉내 내어 그립니다';
+    weightList = avail || [100, 200, 300, 400, 500, 600, 700, 800, 900];
+    range.max = String(Math.max(0, weightList.length - 1));
+    range.disabled = weightList.length < 2;
+    range.title = avail
+      ? (avail.length < 2 ? `이 글꼴은 굵기가 ${avail[0]} 한 가지뿐입니다` : `이 글꼴에 있는 굵기 ${avail.length}가지`)
+      : '굵기 정보가 없는 글꼴: 파일에 없는 굵기는 브라우저가 흉내 내어 그립니다';
+    $('weight-ticks').innerHTML = weightList.map((w) => `<span data-w="${w}">${w}</span>`).join('');
   }
-  if (avail && !avail.includes(S.weight)) {
-    S.weight = avail.reduce((b, w) => (Math.abs(w - S.weight) < Math.abs(b - S.weight) ? w : b), avail[0]);
+  if (!weightList.includes(S.weight)) {
+    S.weight = weightList.reduce((b, w) => (Math.abs(w - S.weight) < Math.abs(b - S.weight) ? w : b), weightList[0]);
     save();
   }
-  sel.value = String(S.weight);
+  showWeight();
+}
+function showWeight() {
+  $('weight').value = String(weightList.indexOf(S.weight));
+  $('weight-name').textContent = `${WEIGHT_NAMES[S.weight] || ''} ${S.weight}${weightList.length < 2 ? ' (고정)' : ''}`;
+  $('weight-ticks').querySelectorAll('span').forEach((t) => t.classList.toggle('on', Number(t.dataset.w) === S.weight));
 }
 
 // --------------------------------------------------------------------------
@@ -166,8 +176,12 @@ function bindControls() {
     el.addEventListener('change', () => { S[id] = el.checked; save(); scheduleRender(); });
   }
   const w = $('weight');
-  w.value = String(S.weight);
-  w.addEventListener('change', () => { S.weight = Number(w.value); save(); scheduleRender(); });
+  w.addEventListener('input', () => { S.weight = weightList[Number(w.value)] ?? S.weight; showWeight(); save(); scheduleRender(); });
+  $('weight-ticks').addEventListener('click', (e) => {
+    const t = e.target.closest('span');
+    if (!t) return;
+    S.weight = Number(t.dataset.w); showWeight(); save(); scheduleRender();
+  });
 
   document.querySelectorAll('.tabpage .seg[data-name]').forEach((seg) => {
     const key = seg.dataset.name;

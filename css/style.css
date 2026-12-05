@@ -159,3 +159,12 @@ code { background: #f1efea; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .layout { padding: 12px; }
   #text { font-size: 19px; }
 }
+
+.weight-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.weight-label { color: var(--muted); }
+.weight-label b { color: var(--ink); font-weight: 600; }
+#weight { width: 100%; margin: 0; }
+#weight:disabled { opacity: .5; }
+.weight-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: -4px; padding: 0 2px; }
+.weight-ticks span { cursor: pointer; }
+.weight-ticks span.on { color: var(--accent); font-weight: 700; }

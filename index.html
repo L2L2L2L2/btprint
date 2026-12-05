@@ -71,17 +71,12 @@
           <small>선택한 글꼴</small>
           <strong id="cur-font-name">–</strong>
         </div>
-        <div class="row">
-          <select id="weight" title="굵기">
-            <option value="100">얇게 100</option>
-            <option value="300">가늘게 300</option>
-            <option value="400">보통 400</option>
-            <option value="500">중간 500</option>
-            <option value="700">굵게 700</option>
-            <option value="800">더 굵게 800</option>
-            <option value="900">아주 굵게 900</option>
-          </select>
+        <div class="weight-row">
+          <span class="weight-label">굵기 <b id="weight-name">–</b></span>
           <label class="chk"><input type="checkbox" id="italic"> 기울임</label>
+        </div>
+        <input type="range" id="weight" min="0" max="8" step="1" aria-label="글꼴 굵기">
+        <div class="weight-ticks" id="weight-ticks"></div>
         </div>
       </div>
 
