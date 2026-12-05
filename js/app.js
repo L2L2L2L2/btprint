@@ -1,6 +1,6 @@
-import { FontManager, CATEGORIES, cssFamily, availableWeights } from './fonts.js';
-import { renderLabel, toBits, toRaster, drawPreview, dotsToMm, printableDots } from './label.js';
-import { SerialLink, printRaster, queryStatus, MM_PER_DOT } from './printer.js';
+import { FontManager, CATEGORIES, cssFamily, availableWeights } from './fonts.js?v=dev';
+import { renderLabel, toBits, toRaster, drawPreview, dotsToMm, printableDots } from './label.js?v=dev';
+import { SerialLink, printRaster, queryStatus, MM_PER_DOT } from './printer.js?v=dev';
 
 // CSS 1px = 1/96인치 → 1 dot(0.141mm)을 화면 실제 크기로 보이는 배율
 const REAL_ZOOM = (96 / 25.4) * MM_PER_DOT;

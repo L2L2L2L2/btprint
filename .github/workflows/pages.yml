@@ -36,6 +36,10 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html css js .nojekyll _site/
+          # 배포마다 파일 주소에 버전을 붙여, 브라우저가 예전 JS/CSS를 섞어 쓰지 않게 함
+          ver="${GITHUB_SHA::8}"
+          sed -i "s/?v=dev/?v=${ver}/g" _site/index.html _site/js/*.js
+          grep -c "?v=${ver}" _site/index.html _site/js/*.js
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

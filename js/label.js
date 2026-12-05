@@ -1,6 +1,6 @@
 // 라벨 렌더링: 텍스트 → 회색조 캔버스 → 1비트 → 프린터 래스터(128 dot/줄)
-import { HEAD_DOTS, BYTES_PER_LINE, MM_PER_DOT, MAX_LENGTH_DOTS } from './printer.js';
-import { cssFamily } from './fonts.js';
+import { HEAD_DOTS, BYTES_PER_LINE, MM_PER_DOT, MAX_LENGTH_DOTS } from './printer.js?v=dev';
+import { cssFamily } from './fonts.js?v=dev';
 
 export const TAPES = [
   { mm: 12, dots: 64 },
