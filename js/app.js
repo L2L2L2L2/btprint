@@ -55,6 +55,22 @@ const fonts = new FontManager();
 let link = null;
 let current = null; // { bits, raster, width }
 let busy = false;
+let lastSize = 48; // 마지막으로 그린 글자 크기(dot)
+
+// 탭별 초기화 대상
+const RESET_KEYS = {
+  style: ['sizeMode', 'sizeDots', 'scale', 'tightFit', 'align', 'lineSpacing', 'letterSpacing', 'strokeDots', 'vOffset'],
+  label: ['tapeMm', 'lengthMode', 'lengthMm', 'padMm', 'border', 'borderWidth', 'invert', 'threshold', 'tapeColor', 'guides'],
+};
+const syncers = []; // 설정값 → 화면 컨트롤 반영 함수들
+const syncControls = () => { syncers.forEach((f) => f()); syncShow(); };
+const FORMAT = {
+  sizeDots: (v) => `${v} dot · ${dotsToMm(v).toFixed(1)} mm`,
+  scale: (v) => `${v}%`,
+  lineSpacing: (v) => `${Number(v).toFixed(2)}배`,
+  letterSpacing: (v) => `${v}%`,
+  padMm: (v) => `${v} mm`,
+};
 
 // --------------------------------------------------------------------------
 // 로그 / 상태
@@ -109,6 +125,7 @@ async function render() {
   });
   const lenMm = dotsToMm(r.width);
   $('meta-length').textContent = `길이 ${lenMm.toFixed(1)} mm`;
+  lastSize = r.size;
   $('meta-size').textContent = `글자 ${r.size.toFixed(0)} dot (${dotsToMm(r.size).toFixed(1)} mm)`;
   $('meta-time').textContent = `인쇄 약 ${Math.max(1, Math.ceil((lenMm + 25) / 20))}초`;
   const warn = $('meta-warn');
@@ -160,19 +177,18 @@ function bindControls() {
   for (const id of ranges) {
     const el = $(id);
     const out = el.nextElementSibling;
-    el.value = S[id];
-    const sync = () => { if (out?.tagName === 'OUTPUT') out.textContent = el.value; };
-    sync();
+    const sync = () => { if (out?.tagName === 'OUTPUT') out.textContent = (FORMAT[id] || String)(el.value); };
+    syncers.push(() => { el.value = S[id]; sync(); });
     el.addEventListener('input', () => { S[id] = Number(el.value); sync(); save(); scheduleRender(); });
   }
   for (const id of ['lengthMm', 'endMargin', 'copies']) {
     const el = $(id);
-    el.value = S[id];
+    syncers.push(() => { el.value = S[id]; });
     el.addEventListener('input', () => { const v = Number(el.value); if (Number.isFinite(v)) { S[id] = v; save(); scheduleRender(); } });
   }
   for (const id of ['italic', 'tightFit', 'invert', 'guides', 'chain', 'compress']) {
     const el = $(id);
-    el.checked = !!S[id];
+    syncers.push(() => { el.checked = !!S[id]; });
     el.addEventListener('change', () => { S[id] = el.checked; save(); scheduleRender(); });
   }
   const w = $('weight');
@@ -186,11 +202,17 @@ function bindControls() {
   document.querySelectorAll('.tabpage .seg[data-name]').forEach((seg) => {
     const key = seg.dataset.name;
     const sync = () => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.v === String(S[key])));
-    sync();
+    syncers.push(sync);
     seg.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
-      S[key] = key === 'tapeMm' ? Number(b.dataset.v) : b.dataset.v;
+      const v = key === 'tapeMm' ? Number(b.dataset.v) : b.dataset.v;
+      // 자동 → 직접 지정으로 바꿀 때 지금 보이는 크기에서 시작
+      if (key === 'sizeMode' && v === 'fixed' && S.sizeMode !== 'fixed') {
+        S.sizeDots = Math.max(6, Math.min(120, Math.round(lastSize)));
+        syncControls();
+      }
+      S[key] = v;
       sync(); syncShow(); save(); scheduleRender();
     });
   });
@@ -221,7 +243,15 @@ function bindControls() {
     sw.appendChild(b);
   }
   const syncSwatches = () => sw.querySelectorAll('.swatch').forEach((b) => b.classList.toggle('active', b.dataset.c === S.tapeColor));
-  syncSwatches();
+  syncers.push(syncSwatches);
+
+  document.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => {
+    const page = b.dataset.reset;
+    for (const k of RESET_KEYS[page]) S[k] = DEFAULTS[k];
+    save(); syncControls(); scheduleRender();
+    status(`${page === 'style' ? '서식' : '라벨'} 설정을 처음 값으로 되돌렸습니다`);
+  }));
+  syncControls();
 
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));

@@ -15,6 +15,7 @@
   background: var(--bg);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--accent); }
@@ -168,3 +169,5 @@ code { background: #f1efea; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .weight-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: -4px; padding: 0 2px; }
 .weight-ticks span { cursor: pointer; }
 .weight-ticks span.on { color: var(--accent); font-weight: 700; }
+.btn.reset { margin-top: 6px; color: var(--muted); }
+.btn.reset:hover { color: var(--ink); }

@@ -106,18 +106,18 @@
     <!-- 서식 -->
     <div class="tabpage" data-page="style">
       <div class="field">
-        <span>글자 크기</span>
+        <span>글자 크기 정하는 방식</span>
         <div class="seg" data-name="sizeMode">
-          <button data-v="auto">자동 (꽉 차게)</button>
-          <button data-v="fixed">고정</button>
+          <button data-v="auto">자동 (테이프에 꽉 차게)</button>
+          <button data-v="fixed">직접 지정</button>
         </div>
       </div>
       <div class="field" data-show="sizeMode=fixed">
-        <span>크기 (dot · 1dot≈0.14mm)</span>
+        <span>글자 크기 (1 dot ≈ 0.14 mm)</span>
         <input type="range" id="sizeDots" min="6" max="120" step="1"><output></output>
       </div>
       <div class="field" data-show="sizeMode=auto">
-        <span>배율 (%)</span>
+        <span>글자 크기 (테이프에 꽉 찬 크기 = 100%)</span>
         <input type="range" id="scale" min="30" max="100" step="1"><output></output>
       </div>
       <label class="chk field" data-show="sizeMode=auto"><input type="checkbox" id="tightFit"> 글자 모양에 꽉 맞추기 (짧은 글자도 최대 크기)</label>
@@ -145,6 +145,7 @@
         <span>세로 위치 이동 (dot)</span>
         <input type="range" id="vOffset" min="-20" max="20" step="1"><output></output>
       </div>
+      <button class="btn reset" data-reset="style">↺ 서식 설정 초기화</button>
     </div>
 
     <!-- 라벨 -->
@@ -195,6 +196,7 @@
         <div class="swatches" id="tape-colors"></div>
       </div>
       <label class="chk field"><input type="checkbox" id="guides"> 인쇄 영역 표시</label>
+      <button class="btn reset" data-reset="label">↺ 라벨 설정 초기화</button>
     </div>
 
     <!-- 인쇄 -->
