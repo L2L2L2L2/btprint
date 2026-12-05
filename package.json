@@ -1,0 +1,11 @@
+{
+  "name": "btprint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PT-P300BT 한글 라벨 메이커 (웹)",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/printer.test.mjs",
+    "serve": "python3 -m http.server 8000"
+  }
+}
