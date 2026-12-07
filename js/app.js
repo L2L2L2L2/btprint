@@ -532,6 +532,7 @@ async function connect() {
     return;
   }
   try {
+    status('브라우저의 “직렬 포트” 선택 창에서 PT-P300BT(또는 블루투스 표준 직렬 COM 포트)를 고르세요. 블루투스 직렬 포트 방식이라 정상입니다.');
     const port = await SerialLink.choose();
     link = new SerialLink(port);
     await link.open();

@@ -23,7 +23,7 @@
   </div>
   <div class="conn">
     <span id="conn-badge" class="badge off">연결 안 됨</span>
-    <button id="btn-connect" class="btn">프린터 연결</button>
+    <button id="btn-connect" class="btn" title="블루투스 직렬 포트(SPP)로 연결합니다. 브라우저에는 “직렬 포트” 선택 창이 뜹니다.">프린터 연결</button>
   </div>
 </header>
 
@@ -213,6 +213,7 @@
         <ol>
           <li>PT-P300BT 전원을 켜고 컴퓨터(또는 안드로이드) 블루투스 설정에서 <b>페어링</b>합니다.</li>
           <li><b>Chrome / Edge</b>에서 이 페이지를 열고 <b>프린터 연결</b>을 누른 뒤 목록에서 PT-P300BT를 선택합니다.</li>
+          <li>브라우저 창에 <b>“직렬 포트에 연결하려고 합니다”</b>라고 나오는 게 정상입니다. 이 프린터는 블루투스 <b>직렬 포트(SPP)</b> 방식이라, 블루투스 기기 연결(Web Bluetooth, BLE 전용)이 아니라 직렬 포트 연결로 접속합니다. 목록에서 “PT-P300BT” 또는 “블루투스를 통한 표준 직렬(COM…)”을 고르세요.</li>
           <li>Safari·Firefox 등 Web Serial 미지원 브라우저에서는 미리보기와 PNG 저장만 가능합니다.</li>
         </ol>
       </div>
