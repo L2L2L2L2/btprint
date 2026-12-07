@@ -217,11 +217,13 @@ export function drawPreview(target, bitsObj, opts) {
   tmp.width = W; tmp.height = H;
   tmp.getContext('2d').putImageData(img, 0, 0);
   if (opts.gray) {
-    // 비교용: 흑백 변환 전 원본 글꼴 렌더(화면 해상도로 다시 그린 것)
-    tmp = opts.gray;
+    // 기본 미리보기: 글꼴을 화면 해상도로 그린 매끈한 모양.
+    // 흑백 렌더를 테이프 색 위에 곱하기로 얹어 테이프 색·반전이 그대로 보이게 함
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(tmp, lead * zoom, top * zoom, W * zoom, H * zoom);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(opts.gray, lead * zoom, top * zoom, W * zoom, H * zoom);
+    ctx.globalCompositeOperation = 'source-over';
   } else {
   ctx.imageSmoothingEnabled = zoom * devicePixelRatio < 1.5; // 축소 표시일 때는 점이 사라지지 않게 부드럽게
   ctx.drawImage(tmp, lead * zoom, top * zoom, W * zoom, H * zoom);

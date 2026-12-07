@@ -39,7 +39,7 @@ const DEFAULTS = {
   copies: 1,
   zoom: 4,
   zoomFit: true,
-  smooth: false,
+  showDots: false, // 미리보기를 1비트 인쇄 점으로 보기 (기본: 매끈한 글꼴 모양)
 };
 
 const TAPE_COLORS = [
@@ -67,7 +67,7 @@ let lastSize = 48; // 마지막으로 그린 글자 크기(dot)
 // 탭별 초기화 대상
 const RESET_KEYS = {
   style: ['sizeMode', 'sizeDots', 'scale', 'tightFit', 'align', 'lineSpacing', 'letterSpacing', 'strokeDots', 'vOffset'],
-  label: ['tapeMm', 'lengthMode', 'lengthMm', 'padMm', 'border', 'borderWidth', 'invert', 'threshold', 'tapeColor', 'guides'],
+  label: ['tapeMm', 'lengthMode', 'lengthMm', 'padMm', 'border', 'borderWidth', 'invert', 'threshold', 'tapeColor', 'guides', 'showDots'],
 };
 const syncers = []; // 설정값 → 화면 컨트롤 반영 함수들
 const syncControls = () => { syncers.forEach((f) => f()); syncShow(); };
@@ -126,7 +126,7 @@ async function render() {
     $('zoom').value = zoom;
   }
   drawPreview($('preview'), bits, {
-    gray: S.smooth ? renderLabel({ ...S, family: font.family }, Math.min(8, Math.max(1, Math.ceil(zoom * devicePixelRatio)))).canvas : null,
+    gray: !S.showDots ? renderLabel({ ...S, family: font.family }, Math.min(8, Math.max(1, Math.ceil(zoom * devicePixelRatio)))).canvas : null,
     tapeMm: S.tapeMm, zoom, tapeColor: S.tapeColor,
     inkColor: S.tapeColor === '#e8e8e8' ? '#111' : '#151515', guides: S.guides, showLead: true,
   });
@@ -193,7 +193,7 @@ function bindControls() {
     syncers.push(() => { el.value = S[id]; });
     el.addEventListener('input', () => { const v = Number(el.value); if (Number.isFinite(v)) { S[id] = v; save(); scheduleRender(); } });
   }
-  for (const id of ['italic', 'tightFit', 'invert', 'guides', 'chain', 'compress']) {
+  for (const id of ['italic', 'tightFit', 'invert', 'guides', 'chain', 'compress', 'showDots']) {
     const el = $(id);
     syncers.push(() => { el.checked = !!S[id]; });
     el.addEventListener('change', () => { S[id] = el.checked; save(); scheduleRender(); });
@@ -228,12 +228,9 @@ function bindControls() {
   zoom.value = S.zoom;
   zoom.addEventListener('input', () => { S.zoom = Number(zoom.value); S.zoomFit = false; syncZoom(); save(); scheduleRender(); });
   $('zoom-fit').addEventListener('click', () => { S.zoomFit = !S.zoomFit; syncZoom(); save(); scheduleRender(); });
-  $('smooth').addEventListener('click', () => { S.smooth = !S.smooth; syncZoom(); save(); scheduleRender(); });
   $('zoom-real').addEventListener('click', () => { S.zoomFit = false; S.zoom = REAL_ZOOM; zoom.value = REAL_ZOOM; syncZoom(); save(); scheduleRender(); });
   const syncZoom = () => {
     $('zoom-fit').classList.toggle('active', !!S.zoomFit);
-    $('smooth').classList.toggle('active', !!S.smooth);
-    $('smooth').textContent = S.smooth ? '원본 글꼴 보는 중' : '원본 글꼴 비교';
     $('zoom-real').classList.toggle('active', !S.zoomFit && Math.abs(S.zoom - REAL_ZOOM) < 0.01);
   };
   syncZoom();

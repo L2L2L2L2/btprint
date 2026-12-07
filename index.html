@@ -40,7 +40,7 @@
         <span id="meta-size">–</span>
         <span id="meta-time">–</span>
         <span id="meta-warn" class="warn" hidden></span>
-        <div class="zoom"><button class="btn" id="smooth" title="흑백 변환 전, 글꼴 그대로의 모양 (인쇄 결과는 아님)">원본 글꼴 비교</button><button class="btn" id="zoom-real" title="테이프에 인쇄되는 실제 크기(모니터 기준 근사치)">실제 크기</button><button class="btn" id="zoom-fit" title="화면에 맞추기">맞춤</button><label>확대 <input type="range" id="zoom" min="0.5" max="8" step="any" value="4"></label></div>
+        <div class="zoom"><button class="btn" id="zoom-real" title="테이프에 인쇄되는 실제 크기(모니터 기준 근사치)">실제 크기</button><button class="btn" id="zoom-fit" title="화면에 맞추기">맞춤</button><label>확대 <input type="range" id="zoom" min="0.5" max="8" step="any" value="4"></label></div>
       </div>
     </div>
 
@@ -191,6 +191,7 @@
         <span>농도 (흑백 변환 기준)</span>
         <input type="range" id="threshold" min="40" max="230" step="1"><output></output>
       </div>
+      <label class="chk field"><input type="checkbox" id="showDots"> 인쇄 점 그대로 보기 (농도 조절할 때 확인용)</label>
       <div class="field">
         <span>미리보기 테이프 색</span>
         <div class="swatches" id="tape-colors"></div>
